@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dimensionamento de Postes PRFV</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+  <h1>Dimensionamento Estrutural de Postes PRFV</h1>
+  <p class="subtitulo">Cálculo matricial — bobinagem filamentar</p>
+</header>
+
+<main>
+  <form id="form-poste">
+
+    <fieldset>
+      <legend>Geometria</legend>
+      <div class="grid">
+        <label>Altura total (m)
+          <input type="number" id="altura" step="0.01" value="9" required>
+        </label>
+        <label>Comprimento engastado (m)
+          <input type="number" id="L_emp" step="0.01" value="1.5" required>
+        </label>
+        <label>Diâmetro no topo (mm)
+          <input type="number" id="D_topo" step="0.1" value="100" required>
+        </label>
+        <label>Diâmetro na base (mm)
+          <input type="number" id="D_base" step="0.1" value="240" required>
+        </label>
+        <label>Conicidade (mm/m) <span class="tag">calculada</span>
+          <input type="number" id="conicidade" step="0.01" readonly tabindex="-1">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Carregamento e segurança</legend>
+      <div class="grid">
+        <label>Força nominal no topo (daN)
+          <input type="number" id="F_nom" step="0.1" value="100" required>
+        </label>
+        <label>Coeficiente de segurança mínimo (CS)
+          <input type="number" id="CS_min" step="0.1" value="2" required>
+        </label>
+        <label>Flecha máxima admissível (% da altura)
+          <input type="number" id="flecha_max" step="0.1" value="5" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ângulo e bobinagem</legend>
+      <div class="grid">
+        <label>Ângulo de bobinagem (graus)
+          <input type="number" id="angulo" step="0.1" value="55" required>
+        </label>
+        <label>Número de fios (roving) por fio guia
+          <input type="number" id="n_fios" step="1" value="4" required>
+        </label>
+        <label>Largura do pente (mm)
+          <input type="number" id="largura_pente" step="0.1" value="6" required>
+        </label>
+        <label>TEX da fibra (g/km)
+          <input type="number" id="tex" step="1" value="2400" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Composição do laminado</legend>
+      <div class="grid">
+        <label>Fração de fibra em massa (%)
+          <input type="number" id="pct_fibra" step="0.1" value="65" required>
+        </label>
+        <label>Fração de resina em massa (%)
+          <input type="number" id="pct_resina" step="0.1" value="35" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Propriedades da fibra</legend>
+      <div class="grid">
+        <label>Ef — módulo de elasticidade (N/mm²)
+          <input type="number" id="Ef" step="1" value="73000" required>
+        </label>
+        <label>νf — coeficiente de Poisson
+          <input type="number" id="nuf" step="0.01" value="0.22" required>
+        </label>
+        <label>ρf — densidade (g/cm³)
+          <input type="number" id="df" step="0.01" value="2.55" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Propriedades da resina</legend>
+      <div class="grid">
+        <label>Em — módulo de elasticidade (N/mm²)
+          <input type="number" id="Em" step="1" value="3500" required>
+        </label>
+        <label>νm — coeficiente de Poisson
+          <input type="number" id="num" step="0.01" value="0.35" required>
+        </label>
+        <label>ρm — densidade (g/cm³)
+          <input type="number" id="dm" step="0.01" value="1.15" required>
+        </label>
+        <label>Gm — módulo de cisalhamento (N/mm²)
+          <input type="number" id="Gm" step="1" value="1300" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Resistências do laminado</legend>
+      <div class="grid">
+        <label>σ tração (MPa)
+          <input type="number" id="sig_t" step="1" value="400" required>
+        </label>
+        <label>σ flexão (MPa)
+          <input type="number" id="sig_f" step="1" value="350" required>
+        </label>
+        <label>σ compressão (MPa)
+          <input type="number" id="sig_c" step="1" value="300" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="acoes">
+      <button type="submit" id="btn-calcular">Calcular</button>
+    </div>
+  </form>
+
+  <section id="resultados" class="resultados oculto">
+
+    <div class="acoes acoes-relatorio">
+      <button type="button" id="btn-imprimir">Imprimir relatório</button>
+    </div>
+
+    <div id="relatorio" class="relatorio">
+      <h2 class="relatorio-titulo">DIMENSIONAMENTO POSTE DE COMPÓSITO</h2>
+
+      <div class="relatorio-secao">
+        <h3>1. Dados da matéria prima</h3>
+        <table class="tabela-relatorio">
+          <tbody id="rel-materia-prima"></tbody>
+        </table>
+      </div>
+
+      <div class="relatorio-secao">
+        <h3>2. Dados de entrada do poste</h3>
+        <table class="tabela-relatorio">
+          <tbody id="rel-dados-entrada"></tbody>
+        </table>
+      </div>
+
+      <div class="relatorio-secao">
+        <h3>3. Resultados</h3>
+        <table class="tabela-relatorio">
+          <tbody id="rel-resultados"></tbody>
+        </table>
+        <p class="relatorio-linha-cs" id="rel-cs-linha"></p>
+        <p class="relatorio-linha-flecha" id="rel-flecha-linha"></p>
+      </div>
+    </div>
+
+    <h2>Resultados</h2>
+
+    <div class="grid-resultados-software">
+      <div>
+        <div class="tabela-wrap">
+          <table id="tabela-segmentos">
+            <thead>
+              <tr>
+                <th>Segmento (m)</th>
+                <th>Ø externo (mm)</th>
+                <th>Coeficiente de segurança</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="resumo-final">
+          <p><span>Flecha total no topo:</span> <strong id="res-flecha-final">—</strong></p>
+          <p><span>Peso total:</span> <strong id="res-peso-final">—</strong></p>
+        </div>
+      </div>
+
+      <div class="poste-grafico-wrap">
+        <svg id="svg-poste" viewBox="0 0 320 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <p>Ferramenta interna de dimensionamento de postes PRFV — cálculo matricial.</p>
+</footer>
+
+<script src="calculo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
